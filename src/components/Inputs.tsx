@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { ChevronDown } from 'lucide-react';
 
 interface MoneyInputProps {
   label: string;
@@ -247,7 +248,7 @@ export function Segmented<T extends string>({ label, options, value, onChange }:
             onClick={() => onChange(option.value)}
             className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium transition-colors ${
               active
-                ? 'bg-white text-graphite-900 shadow-sm'
+                ? 'bg-surface text-graphite-900 shadow-sm'
                 : 'text-graphite-500 hover:text-graphite-800'
             }`}
           >
@@ -256,5 +257,63 @@ export function Segmented<T extends string>({ label, options, value, onChange }:
         );
       })}
     </div>
+  );
+}
+
+interface SelectProps<T extends string | number> {
+  label: string;
+  hint?: ReactNode;
+  options: { value: T; label: string; description?: string }[];
+  value: T;
+  onChange: (value: T) => void;
+}
+
+export function Select<T extends string | number>({
+  label,
+  hint,
+  options,
+  value,
+  onChange,
+}: SelectProps<T>) {
+  const [focused, setFocused] = useState(false);
+  const index = options.findIndex((option) => option.value === value);
+  const selected = index === -1 ? undefined : options[index];
+
+  return (
+    <label className="block">
+      <span className="block text-sm font-medium text-graphite-700">{label}</span>
+      {hint && <span className="mt-0.5 block text-xs text-graphite-400">{hint}</span>}
+      <div
+        className={`relative mt-2 flex items-center border-b pb-1.5 transition-colors ${
+          focused ? 'border-forest-600' : 'border-graphite-200'
+        }`}
+      >
+        <span aria-hidden className="pointer-events-none flex min-w-0 items-baseline gap-2 pr-8">
+          <span className="text-xl text-graphite-900 tabular-nums">{selected?.label ?? ''}</span>
+          {selected?.description && (
+            <span className="truncate text-sm text-graphite-400">{selected.description}</span>
+          )}
+        </span>
+        <select
+          aria-label={label}
+          value={index === -1 ? '' : String(index)}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          onChange={(e) => onChange(options[Number(e.target.value)].value)}
+          className="absolute inset-0 w-full cursor-pointer appearance-none opacity-0 outline-none"
+        >
+          {index === -1 && <option value="" disabled hidden />}
+          {options.map((option, i) => (
+            <option key={String(option.value)} value={String(i)}>
+              {option.description ? `${option.label} · ${option.description}` : option.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown
+          aria-hidden
+          className="pointer-events-none absolute right-0 h-5 w-5 text-graphite-400"
+        />
+      </div>
+    </label>
   );
 }

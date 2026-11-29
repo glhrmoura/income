@@ -1,0 +1,15 @@
+{
+  "name": "Renda Sustentável",
+  "short_name": "Renda",
+  "description": "Descubra quanto você pode gastar mensalmente dos seus investimentos sem perder poder de compra.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FAF9F7",
+  "theme_color": "#FAF9F7",
+  "icons": [
+    { "src": "/favicon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}

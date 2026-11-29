@@ -2,6 +2,76 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --c-paper: 250 249 247;
+  --c-surface: 255 255 255;
+  --c-graphite-50: 246 245 244;
+  --c-graphite-100: 237 235 232;
+  --c-graphite-200: 221 218 213;
+  --c-graphite-300: 184 180 173;
+  --c-graphite-400: 138 134 126;
+  --c-graphite-500: 107 103 95;
+  --c-graphite-600: 82 78 71;
+  --c-graphite-700: 61 58 52;
+  --c-graphite-800: 42 40 35;
+  --c-graphite-900: 28 26 22;
+  --c-forest-50: 240 244 241;
+  --c-forest-100: 220 231 223;
+  --c-forest-200: 185 207 193;
+  --c-forest-400: 74 122 92;
+  --c-forest-500: 51 97 74;
+  --c-forest-600: 37 77 56;
+  --c-forest-700: 27 58 42;
+  --c-forest-800: 19 43 31;
+  --c-alert-50: 251 242 239;
+  --c-alert-500: 168 68 46;
+  --c-alert-600: 143 54 34;
+  --c-chart-1: 31 138 91;
+  --c-chart-2: 79 123 208;
+  --c-chart-3: 196 122 30;
+  color-scheme: light;
+}
+
+.dark {
+  --c-paper: 20 19 17;
+  --c-surface: 58 55 50;
+  --c-graphite-50: 28 27 24;
+  --c-graphite-100: 36 34 31;
+  --c-graphite-200: 52 49 44;
+  --c-graphite-300: 77 73 67;
+  --c-graphite-400: 138 134 126;
+  --c-graphite-500: 163 159 151;
+  --c-graphite-600: 188 184 176;
+  --c-graphite-700: 209 205 198;
+  --c-graphite-800: 227 224 218;
+  --c-graphite-900: 243 241 237;
+  --c-forest-50: 22 33 26;
+  --c-forest-100: 29 45 35;
+  --c-forest-200: 45 74 56;
+  --c-forest-400: 94 148 116;
+  --c-forest-500: 116 170 137;
+  --c-forest-600: 140 196 160;
+  --c-forest-700: 166 212 182;
+  --c-forest-800: 194 227 205;
+  --c-alert-50: 42 24 20;
+  --c-alert-500: 217 115 92;
+  --c-alert-600: 232 139 116;
+  --c-chart-1: 46 158 107;
+  --c-chart-2: 92 136 219;
+  --c-chart-3: 201 138 53;
+  color-scheme: dark;
+}
+
+@media print {
+  html {
+    scroll-behavior: auto;
+  }
+
+  @page {
+    margin: 16mm;
+  }
+}
+
 html {
   scroll-behavior: smooth;
   overscroll-behavior: none;
