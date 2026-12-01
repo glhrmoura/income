@@ -5,7 +5,3 @@ export const ALIQUOTAS_IR = [
   { value: 15, label: '15%', description: 'acima de 720 dias (mais de 2 anos)' },
   { value: 0, label: 'Isento', description: 'LCI, LCA, CRI, CRA' },
 ];
-
-export function nomeAliquota(value: number): string {
-  return ALIQUOTAS_IR.find((option) => option.value === value)?.label ?? `${value}%`;
-}

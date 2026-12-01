@@ -5,8 +5,8 @@ import { DistributionBar } from '@/components/DistributionBar';
 import { Skeleton } from '@/components/Skeleton';
 import { Projection } from '@/components/Projection';
 import { Goal } from '@/components/Goal';
-import { Scenarios } from '@/components/Scenarios';
 import { Tabs } from '@/components/Tabs';
+import { Accordion } from '@/components/Accordion';
 import type { ValueMode } from '@/components/ProjectionChart';
 import {
   calculateSustainableIncome,
@@ -16,7 +16,7 @@ import {
   type FinancialInputs,
   type ModoGasto,
 } from '@/lib/finance';
-import { ALIQUOTAS_IR, nomeAliquota } from '@/lib/ir';
+import { ALIQUOTAS_IR } from '@/lib/ir';
 import { shareSimulation } from '@/lib/share';
 import { useTheme } from '@/lib/useTheme';
 import { usePersistentNumber } from '@/lib/usePersistentNumber';
@@ -28,13 +28,11 @@ import {
   formatPercent,
 } from '@/lib/format';
 
-type Aba = 'detalhamento' | 'simulacao' | 'meta' | 'cenarios';
+type Aba = 'simulacao' | 'meta';
 
 const ABAS: { value: Aba; label: string }[] = [
-  { value: 'detalhamento', label: 'Detalhamento' },
   { value: 'simulacao', label: 'Simulação' },
   { value: 'meta', label: 'Meta' },
-  { value: 'cenarios', label: 'Cenários' },
 ];
 
 type InflationStatus =
@@ -60,19 +58,15 @@ function App() {
   const [valoresReais, setValoresReais] = usePersistentNumber('valoresReais', 0);
   const [rendaMeta, setRendaMeta] = usePersistentNumber('rendaMeta', 10_000);
   const [aporteMeta, setAporteMeta] = usePersistentNumber('aporteMeta', 2000);
-  const [cenarioEmCdi, setCenarioEmCdi] = usePersistentNumber('cenarioEmCdi', 1);
-  const [cenarioPercentualCdi, setCenarioPercentualCdi] = usePersistentNumber('cenarioPercentualCdi', 90);
-  const [cenarioRentabilidade, setCenarioRentabilidade] = usePersistentNumber('cenarioRentabilidade', 1);
-  const [cenarioAliquotaIr, setCenarioAliquotaIr] = usePersistentNumber('cenarioAliquotaIr', 0);
   const [compartilhado, setCompartilhado] = useState<'copied' | 'failed' | null>(null);
   const { theme, toggle: toggleTheme } = useTheme();
   const modoGasto: ModoGasto =
     gastarRendimento === 2 ? 'fixo' : gastarRendimento === 1 ? 'sugerido' : 'nada';
   const valueMode: ValueMode = valoresReais === 1 ? 'real' : 'nominal';
-  const cenarioModoCdi = cenarioEmCdi === 1;
   const [resetKey, setResetKey] = useState(0);
-  const [abaIndex, setAbaIndex] = usePersistentNumber('aba', 0);
-  const aba = ABAS[abaIndex]?.value ?? 'detalhamento';
+  const [abaIndex, setAbaIndex] = usePersistentNumber('abaAnalise', 0);
+  const aba = ABAS[abaIndex]?.value ?? 'simulacao';
+  const [detalhamentoAberto, setDetalhamentoAberto] = usePersistentNumber('detalhamentoAberto', 0);
   const setAba = (value: Aba) => setAbaIndex(ABAS.findIndex((option) => option.value === value));
   const resultBarRef = useRef<HTMLDivElement>(null);
   const [resultBarHeight, setResultBarHeight] = useState(0);
@@ -130,24 +124,6 @@ function App() {
     () => (baseInputs ? planGoal(baseInputs, rendaMeta, aporteMeta) : null),
     [baseInputs, rendaMeta, aporteMeta],
   );
-
-  const cenarioRentabilidadeMensal = cenarioModoCdi
-    ? cdi.state === 'ready'
-      ? cdiMensalPct(cdi.data.anualPct, cenarioPercentualCdi)
-      : null
-    : cenarioRentabilidade;
-
-  const cenarioResults = useMemo(() => {
-    if (!baseInputs || cenarioRentabilidadeMensal === null) return null;
-    return calculateSustainableIncome({
-      ...baseInputs,
-      rentabilidadeMensalPct: cenarioRentabilidadeMensal,
-      aliquotaIrPct: cenarioAliquotaIr,
-    });
-  }, [baseInputs, cenarioRentabilidadeMensal, cenarioAliquotaIr]);
-
-  const descreverCenario = (emCdi: boolean, valor: number, aliquota: number) =>
-    `${emCdi ? `${formatPercent(valor)} do CDI` : `${formatPercent(valor)} ao mês`} · IR ${nomeAliquota(aliquota).toLowerCase()}`;
 
   const compartilhar = async () => {
     const resultado = await shareSimulation();
@@ -464,206 +440,168 @@ function App() {
 
         {(results || loading) && (
           <div className="pt-4 md:pt-8">
-            <Tabs
-              label="Seções da análise"
-              idPrefix="analise"
-              options={ABAS}
-              value={aba}
-              onChange={setAba}
-            />
-            <div
-              id="analise-panel"
-              role="tabpanel"
-              aria-labelledby={`analise-tab-${aba}`}
-              className="pt-10 md:pt-12"
+            <Accordion
+              title="Detalhamento do cálculo"
+              open={detalhamentoAberto === 1}
+              onToggle={() => setDetalhamentoAberto(detalhamentoAberto === 1 ? 0 : 1)}
             >
-              {aba === 'detalhamento' && (
-                <>
-                  <section className="pb-12">
-                    <h2 className="font-display text-2xl font-medium tracking-tight text-graphite-900 md:text-[1.75rem]">
-                      Detalhamento do cálculo
-                    </h2>
-                    <div className="mt-8 overflow-hidden">
-                      <dl className="grid gap-x-16 gap-y-0 sm:grid-cols-2">
-                        {[
-                          {
-                            term: 'Patrimônio atual',
-                            desc: 'Valor total que você possui investido.',
-                            value: formatBRL(patrimonio),
-                          },
-                          {
-                            term: 'Rendimento bruto mensal',
-                            desc: modoCdi
-                              ? `Patrimônio × ${formatPercent(percentualCdi)} do CDI (${formatPercent(rentabilidade ?? 0)} ao mês).`
-                              : 'Patrimônio × rentabilidade mensal.',
-                            value: results && formatBRL(results.rendimentoBruto),
-                          },
-                          {
-                            term: 'Imposto de Renda estimado',
-                            desc: `Aplicação da alíquota informada (${formatPercent(aliquotaIr)}) sobre o rendimento bruto.`,
-                            value: results && `−\u00A0${formatBRL(results.impostoRenda)}`,
-                          },
-                          {
-                            term: 'Rendimento líquido mensal',
-                            desc: 'O que sobra do rendimento após o IR.',
-                            value: results && formatBRL(results.rendimentoLiquido),
-                          },
-                          {
-                            term: 'Reserva mensal para inflação',
-                            desc:
-                              results && inflation.state === 'ready'
-                                ? `Valor necessário para o patrimônio acompanhar o IPCA (${formatPercent(inflation.data.acumulado12m)} nos últimos 12 meses, equivalente a ${formatPercent(results.inflacaoMensalPct)} ao mês).`
-                                : 'Valor necessário para o patrimônio acompanhar o IPCA (… nos últimos 12 meses, equivalente a … ao mês).',
-                            value: results && `−\u00A0${formatBRL(results.reservaInflacao)}`,
-                          },
-                          ...(comCrescimento
-                            ? [
-                                {
-                                  term: 'Reserva mensal para crescimento real',
-                                  desc: results
-                                    ? `Valor reinvestido para o patrimônio crescer ${formatPercent(crescimentoReal)} ao ano acima do IPCA (equivalente a ${formatPercent(results.crescimentoRealMensalPct)} ao mês).`
-                                    : `Valor reinvestido para o patrimônio crescer ${formatPercent(crescimentoReal)} ao ano acima do IPCA.`,
-                                  value: results && `−\u00A0${formatBRL(results.reservaCrescimento)}`,
-                                },
-                              ]
-                            : []),
-                          {
-                            term: 'Comparação: regra dos 4%',
-                            desc: 'Quanto a regra clássica de aposentadoria permitiria gastar por mês: 4% do patrimônio ao ano, sem considerar imposto nem a rentabilidade informada.',
-                            value: results && formatBRL(rendaRegra4(patrimonio)),
-                          },
-                          {
-                            term: 'Disponível para consumo',
-                            desc: 'Percentual do rendimento líquido que pode ser gasto.',
-                            value: results && formatPercent(results.percentualConsumivelPct),
-                          },
-                        ].map((item) => (
-                          <div
-                            key={item.term}
-                            className="flex items-start justify-between gap-6 border-b border-graphite-100 py-5"
-                          >
-                            <dt className="max-w-[16rem]">
-                              <span className="block text-sm font-medium text-graphite-800">
-                                {item.term}
-                              </span>
-                              <span className="mt-1 block text-xs leading-[150%] text-graphite-400">
-                                {item.desc}
-                              </span>
-                            </dt>
-                            <dd className="whitespace-nowrap text-right text-base tabular-nums text-graphite-900">
-                              {item.value ?? <Skeleton className="h-5 w-28" />}
-                            </dd>
-                          </div>
-                        ))}
-                      </dl>
-                    </div>
-                    <p className="mt-6 text-xs leading-[150%] text-graphite-400">
-                      Valor que deve permanecer investido para{' '}
-                      {comCrescimento
-                        ? 'preservar o poder de compra e fazer o patrimônio crescer'
-                        : 'preservar o poder de compra do patrimônio'}
-                      :{' '}
-                      {results ? formatBRL(results.valorAPreservar) : <Skeleton className="h-3 w-20" />} por mês
-                      ({comCrescimento ? 'reserva para inflação e crescimento real' : 'reserva para inflação'}).
-                    </p>
-                  </section>
-                  <section className="pb-12">
-                    <h2 className="font-display text-2xl font-medium tracking-tight text-graphite-900 md:text-[1.75rem]">
-                      Distribuição do rendimento
-                    </h2>
-                    <p className="mt-2 max-w-xl text-[13px] leading-[150%] text-graphite-500">
-                      Como o rendimento bruto mensal se divide entre o que você pode gastar, o
-                      que fica investido para {comCrescimento ? 'compensar a inflação e crescer' : 'compensar a inflação'} e o que vai para impostos.
-                    </p>
-                    <div className="mt-8">
-                      {results ? (
-                        <DistributionBar
-                          tax={results.impostoRenda}
-                          inflation={results.reservaInflacao}
-                          growth={results.reservaCrescimento}
-                          spendable={results.valorDisponivel}
-                        />
-                      ) : (
-                        <div>
-                          <Skeleton className="block h-10 w-full" />
-                          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
-                            <Skeleton className="h-4 w-32" />
-                            <Skeleton className="h-4 w-40" />
-                            <Skeleton className="h-4 w-28" />
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </section>
-                </>
-              )}
-              {aba === 'simulacao' && (
-              <Projection
-                prazo={prazo}
-                unidade={unidadePrazo}
-                onPrazoChange={setPrazo}
-                onUnidadeChange={(unidade) => setPrazoEmAnos(unidade === 'anos' ? 1 : 0)}
-                aporte={aporteMensal}
-                onAporteChange={setAporteMensal}
-                modoGasto={modoGasto}
-                onModoGastoChange={(modo) =>
-                  setGastarRendimento(modo === 'fixo' ? 2 : modo === 'sugerido' ? 1 : 0)
-                }
-                retiradaFixa={retiradaFixa}
-                onRetiradaFixaChange={setRetiradaFixa}
-                valueMode={valueMode}
-                onValueModeChange={(mode) => setValoresReais(mode === 'real' ? 1 : 0)}
-                results={projection}
-              />
-              )}
-              {aba === 'meta' && (
-              <Goal
-                renda={rendaMeta}
-                onRendaChange={setRendaMeta}
-                aporte={aporteMeta}
-                onAporteChange={setAporteMeta}
-                results={goal}
-              />
-              )}
-              {aba === 'cenarios' && (
-              <Scenarios
-                modoCdi={cenarioModoCdi}
-                onModoCdiChange={(emCdi) => setCenarioEmCdi(emCdi ? 1 : 0)}
-                rentabilidade={cenarioModoCdi ? cenarioPercentualCdi : cenarioRentabilidade}
-                onRentabilidadeChange={cenarioModoCdi ? setCenarioPercentualCdi : setCenarioRentabilidade}
-                rentabilidadeHint={
-                  cenarioModoCdi ? (
-                    <span className={cdi.state === 'error' ? 'text-alert-600' : undefined}>
-                      {cdiHint(cenarioPercentualCdi)}
-                    </span>
+              <section className="pb-10">
+                <div className="overflow-hidden">
+                  <dl className="grid gap-x-16 gap-y-0 sm:grid-cols-2">
+                    {[
+                      {
+                        term: 'Patrimônio atual',
+                        desc: 'Valor total que você possui investido.',
+                        value: formatBRL(patrimonio),
+                      },
+                      {
+                        term: 'Rendimento bruto mensal',
+                        desc: modoCdi
+                          ? `Patrimônio × ${formatPercent(percentualCdi)} do CDI (${formatPercent(rentabilidade ?? 0)} ao mês).`
+                          : 'Patrimônio × rentabilidade mensal.',
+                        value: results && formatBRL(results.rendimentoBruto),
+                      },
+                      {
+                        term: 'Imposto de Renda estimado',
+                        desc: `Aplicação da alíquota informada (${formatPercent(aliquotaIr)}) sobre o rendimento bruto.`,
+                        value: results && `−\u00A0${formatBRL(results.impostoRenda)}`,
+                      },
+                      {
+                        term: 'Rendimento líquido mensal',
+                        desc: 'O que sobra do rendimento após o IR.',
+                        value: results && formatBRL(results.rendimentoLiquido),
+                      },
+                      {
+                        term: 'Reserva mensal para inflação',
+                        desc:
+                          results && inflation.state === 'ready'
+                            ? `Valor necessário para o patrimônio acompanhar o IPCA (${formatPercent(inflation.data.acumulado12m)} nos últimos 12 meses, equivalente a ${formatPercent(results.inflacaoMensalPct)} ao mês).`
+                            : 'Valor necessário para o patrimônio acompanhar o IPCA (… nos últimos 12 meses, equivalente a … ao mês).',
+                        value: results && `−\u00A0${formatBRL(results.reservaInflacao)}`,
+                      },
+                      ...(comCrescimento
+                        ? [
+                            {
+                              term: 'Reserva mensal para crescimento real',
+                              desc: results
+                                ? `Valor reinvestido para o patrimônio crescer ${formatPercent(crescimentoReal)} ao ano acima do IPCA (equivalente a ${formatPercent(results.crescimentoRealMensalPct)} ao mês).`
+                                : `Valor reinvestido para o patrimônio crescer ${formatPercent(crescimentoReal)} ao ano acima do IPCA.`,
+                              value: results && `−\u00A0${formatBRL(results.reservaCrescimento)}`,
+                            },
+                          ]
+                        : []),
+                      {
+                        term: 'Comparação: regra dos 4%',
+                        desc: 'Quanto a regra clássica de aposentadoria permitiria gastar por mês: 4% do patrimônio ao ano, sem considerar imposto nem a rentabilidade informada.',
+                        value: results && formatBRL(rendaRegra4(patrimonio)),
+                      },
+                      {
+                        term: 'Disponível para consumo',
+                        desc: 'Percentual do rendimento líquido que pode ser gasto.',
+                        value: results && formatPercent(results.percentualConsumivelPct),
+                      },
+                    ].map((item) => (
+                      <div
+                        key={item.term}
+                        className="flex items-start justify-between gap-6 border-b border-graphite-100 py-5"
+                      >
+                        <dt className="max-w-[16rem]">
+                          <span className="block text-sm font-medium text-graphite-800">
+                            {item.term}
+                          </span>
+                          <span className="mt-1 block text-xs leading-[150%] text-graphite-400">
+                            {item.desc}
+                          </span>
+                        </dt>
+                        <dd className="whitespace-nowrap text-right text-base tabular-nums text-graphite-900">
+                          {item.value ?? <Skeleton className="h-5 w-28" />}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+                <p className="mt-6 text-xs leading-[150%] text-graphite-400">
+                  Valor que deve permanecer investido para{' '}
+                  {comCrescimento
+                    ? 'preservar o poder de compra e fazer o patrimônio crescer'
+                    : 'preservar o poder de compra do patrimônio'}
+                  :{' '}
+                  {results ? formatBRL(results.valorAPreservar) : <Skeleton className="h-3 w-20" />} por mês
+                  ({comCrescimento ? 'reserva para inflação e crescimento real' : 'reserva para inflação'}).
+                </p>
+              </section>
+              <section className="pb-10">
+                <h3 className="font-display text-xl font-medium tracking-tight text-graphite-900 md:text-2xl">
+                  Distribuição do rendimento
+                </h3>
+                <p className="mt-2 max-w-xl text-[13px] leading-[150%] text-graphite-500">
+                  Como o rendimento bruto mensal se divide entre o que você pode gastar, o
+                  que fica investido para {comCrescimento ? 'compensar a inflação e crescer' : 'compensar a inflação'} e o que vai para impostos.
+                </p>
+                <div className="mt-8">
+                  {results ? (
+                    <DistributionBar
+                      tax={results.impostoRenda}
+                      inflation={results.reservaInflacao}
+                      growth={results.reservaCrescimento}
+                      spendable={results.valorDisponivel}
+                    />
                   ) : (
-                    'Rendimento médio do outro investimento, ao mês'
-                  )
-                }
-                aliquota={cenarioAliquotaIr}
-                onAliquotaChange={setCenarioAliquotaIr}
-                atual={
-                  results && {
-                    descricao: descreverCenario(
-                      modoCdi,
-                      modoCdi ? percentualCdi : rentabilidadeFixa,
-                      aliquotaIr,
-                    ),
-                    renda: results.valorDisponivel,
-                  }
-                }
-                alternativo={
-                  cenarioResults && {
-                    descricao: descreverCenario(
-                      cenarioModoCdi,
-                      cenarioModoCdi ? cenarioPercentualCdi : cenarioRentabilidade,
-                      cenarioAliquotaIr,
-                    ),
-                    renda: cenarioResults.valorDisponivel,
-                  }
-                }
+                    <div>
+                      <Skeleton className="block h-10 w-full" />
+                      <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+                        <Skeleton className="h-4 w-32" />
+                        <Skeleton className="h-4 w-40" />
+                        <Skeleton className="h-4 w-28" />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </section>
+            </Accordion>
+            <div className="pt-10 md:pt-12">
+              <Tabs
+                label="Seções da análise"
+                idPrefix="analise"
+                options={ABAS}
+                value={aba}
+                onChange={setAba}
               />
-              )}
+              <div
+                id="analise-panel"
+                role="tabpanel"
+                aria-labelledby={`analise-tab-${aba}`}
+                className="pt-10 md:pt-12"
+              >
+                {aba === 'simulacao' && (
+                <Projection
+                  prazo={prazo}
+                  unidade={unidadePrazo}
+                  onPrazoChange={setPrazo}
+                  onUnidadeChange={(unidade) => setPrazoEmAnos(unidade === 'anos' ? 1 : 0)}
+                  aporte={aporteMensal}
+                  onAporteChange={setAporteMensal}
+                  modoGasto={modoGasto}
+                  onModoGastoChange={(modo) =>
+                    setGastarRendimento(modo === 'fixo' ? 2 : modo === 'sugerido' ? 1 : 0)
+                  }
+                  retiradaFixa={retiradaFixa}
+                  onRetiradaFixaChange={setRetiradaFixa}
+                  valueMode={valueMode}
+                  onValueModeChange={(mode) => setValoresReais(mode === 'real' ? 1 : 0)}
+                  results={projection}
+                />
+                )}
+                {aba === 'meta' && (
+                <Goal
+                  renda={rendaMeta}
+                  onRendaChange={setRendaMeta}
+                  aporte={aporteMeta}
+                  onAporteChange={setAporteMeta}
+                  results={goal}
+                />
+                )}
+              </div>
             </div>
           </div>
         )}
