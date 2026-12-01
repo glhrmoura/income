@@ -2,6 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: optional;
+  src: url('/fonts/fraunces.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('/fonts/inter.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   --c-paper: 250 249 247;
   --c-surface: 255 255 255;
@@ -9,7 +27,7 @@
   --c-graphite-100: 237 235 232;
   --c-graphite-200: 221 218 213;
   --c-graphite-300: 184 180 173;
-  --c-graphite-400: 138 134 126;
+  --c-graphite-400: 114 110 102;
   --c-graphite-500: 107 103 95;
   --c-graphite-600: 82 78 71;
   --c-graphite-700: 61 58 52;
@@ -39,7 +57,7 @@
   --c-graphite-100: 36 34 31;
   --c-graphite-200: 52 49 44;
   --c-graphite-300: 77 73 67;
-  --c-graphite-400: 138 134 126;
+  --c-graphite-400: 150 146 138;
   --c-graphite-500: 163 159 151;
   --c-graphite-600: 188 184 176;
   --c-graphite-700: 209 205 198;
