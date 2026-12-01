@@ -1,0 +1,13 @@
+# Renda Sustentável
+
+> Calculadora em português que estima quanto da renda mensal dos investimentos pode ser gasta sem perder o poder de compra do patrimônio, descontando Imposto de Renda e a inflação (IPCA).
+
+- O usuário informa o patrimônio investido, a rentabilidade (ao mês ou em % do CDI), a alíquota de IR e, opcionalmente, um crescimento real anual.
+- O IPCA acumulado em 12 meses vem do IBGE (SIDRA, tabela 1737) e o CDI vem do Banco Central (SGS, série 4389).
+- Abas: Simulação (evolução do patrimônio no tempo, com aportes e gastos), Meta (patrimônio e prazo para atingir uma renda desejada) e Detalhamento (cálculo passo a passo e distribuição do rendimento).
+- Os valores podem ser compartilhados por link: cada campo vira um parâmetro da URL.
+- É uma ferramenta de estimativa e não constitui recomendação de investimento.
+
+## Página
+
+- [Calculadora](https://glhrmoura-income.netlify.app/): aplicação de página única, sem login
