@@ -4,8 +4,8 @@ export interface CdiData {
   desatualizado: boolean;
 }
 
-const SGS_URL =
-  'https://api.bcb.gov.br/dados/serie/bcdata.sgs.4389/dados/ultimos/1?formato=json';
+const SGS_BASE = 'https://api.bcb.gov.br/dados/serie/bcdata.sgs.4389/dados';
+const RANGE_DAYS = 15;
 
 const CACHE_KEY = 'income:cdi';
 const REQUEST_TIMEOUT_MS = 10_000;
@@ -25,8 +25,39 @@ interface SgsRow {
 
 let inFlight: Promise<CdiData> | null = null;
 
+function formatBcbDate(date: Date): string {
+  const dd = String(date.getDate()).padStart(2, '0');
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  return `${dd}/${mm}/${date.getFullYear()}`;
+}
+
+function sgsUrls(): string[] {
+  const end = new Date();
+  const start = new Date(end.getTime() - RANGE_DAYS * 24 * 60 * 60 * 1000);
+  const range = new URLSearchParams({
+    formato: 'json',
+    dataInicial: formatBcbDate(start),
+    dataFinal: formatBcbDate(end),
+  });
+  return [`${SGS_BASE}?${range.toString()}`, `${SGS_BASE}/ultimos/1`];
+}
+
 async function fetchFromBcb(): Promise<CdiData> {
-  const response = await fetch(SGS_URL, {
+  let lastError: unknown = null;
+  for (const url of sgsUrls()) {
+    try {
+      return await fetchFromUrl(url);
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError;
+}
+
+async function fetchFromUrl(url: string): Promise<CdiData> {
+  const response = await fetch(url, {
+    cache: 'no-store',
+    headers: { Accept: 'application/json' },
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   if (!response.ok) {
