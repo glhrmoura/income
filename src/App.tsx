@@ -36,9 +36,9 @@ const ABAS = [
 ] satisfies { value: Aba; label: string; icon: LucideIcon }[];
 
 const ROTULOS_COMPARTILHAR = [
-  { estado: 'idle', texto: 'Compartilhar' },
-  { estado: 'copied', texto: 'Link copiado' },
-  { estado: 'failed', texto: 'Falha ao copiar' },
+  { estado: 'idle', texto: 'Compartilhar', Icone: Link2, cor: '' },
+  { estado: 'copied', texto: 'Link copiado', Icone: Check, cor: 'text-forest-600' },
+  { estado: 'failed', texto: 'Falha ao copiar', Icone: AlertTriangle, cor: 'text-alert-600' },
 ] as const;
 
 type InflationStatus =
@@ -264,27 +264,20 @@ function App() {
               onClick={compartilhar}
               aria-label="Compartilhar simulação"
               title="Compartilhar simulação"
-              className="flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-full bg-graphite-100 px-2.5 text-xs font-medium text-graphite-600 transition-colors hover:bg-graphite-200 hover:text-graphite-900 sm:px-3"
+              className="grid h-9 min-w-9 place-items-center rounded-full bg-graphite-100 px-2.5 text-xs font-medium text-graphite-600 transition-colors hover:bg-graphite-200 hover:text-graphite-900 sm:px-3.5"
             >
-              {compartilhado === 'copied' ? (
-                <Check aria-hidden className="h-3.5 w-3.5 shrink-0 text-forest-600" />
-              ) : compartilhado === 'failed' ? (
-                <AlertTriangle aria-hidden className="h-3.5 w-3.5 shrink-0 text-alert-600" />
-              ) : (
-                <Link2 aria-hidden className="h-3.5 w-3.5 shrink-0" />
-              )}
-              <span aria-hidden="true" className="hidden sm:grid">
-                {ROTULOS_COMPARTILHAR.map(({ estado, texto }) => (
-                  <span
-                    key={estado}
-                    className={`col-start-1 row-start-1 text-left ${
-                      (compartilhado ?? 'idle') === estado ? '' : 'invisible'
-                    }`}
-                  >
-                    {texto}
-                  </span>
-                ))}
-              </span>
+              {ROTULOS_COMPARTILHAR.map(({ estado, texto, Icone, cor }) => (
+                <span
+                  key={estado}
+                  aria-hidden="true"
+                  className={`col-start-1 row-start-1 flex items-center justify-center gap-1.5 ${
+                    (compartilhado ?? 'idle') === estado ? '' : 'invisible'
+                  }`}
+                >
+                  <Icone className={`h-3.5 w-3.5 shrink-0 ${cor}`} />
+                  <span className="hidden sm:inline">{texto}</span>
+                </span>
+              ))}
               <span aria-live="polite" className="sr-only">
                 {compartilhado === 'copied'
                   ? 'Link copiado'
