@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Calculator, Check, Link2, Moon, RotateCcw, Sun, Target, TrendingUp, type LucideIcon } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AlertTriangle, Calculator, Menu, RotateCcw, Target, TrendingUp, type LucideIcon } from 'lucide-react';
 import { MoneyInput, PercentInput, Segmented, Select, Switch } from '@/components/Inputs';
 import { DistributionBar } from '@/components/DistributionBar';
 import { Skeleton } from '@/components/Skeleton';
 import { Projection } from '@/components/Projection';
 import { Goal } from '@/components/Goal';
 import { Tabs } from '@/components/Tabs';
+import { SideMenu, type Indicador } from '@/components/SideMenu';
 import type { ValueMode } from '@/components/ProjectionChart';
 import {
   calculateSustainableIncome,
@@ -35,12 +36,6 @@ const ABAS = [
   { value: 'detalhamento', label: 'Detalhamento', icon: Calculator },
 ] satisfies { value: Aba; label: string; icon: LucideIcon }[];
 
-const ROTULOS_COMPARTILHAR = [
-  { estado: 'idle', texto: 'Compartilhar', Icone: Link2, cor: '' },
-  { estado: 'copied', texto: 'Link copiado', Icone: Check, cor: 'text-forest-600' },
-  { estado: 'failed', texto: 'Falha ao copiar', Icone: AlertTriangle, cor: 'text-alert-600' },
-] as const;
-
 type InflationStatus =
   | { state: 'loading' }
   | { state: 'error'; message: string }
@@ -65,6 +60,8 @@ function App() {
   const [rendaMeta, setRendaMeta] = usePersistentNumber('rendaMeta', 10_000);
   const [aporteMeta, setAporteMeta] = usePersistentNumber('aporteMeta', 2000);
   const [compartilhado, setCompartilhado] = useState<'copied' | 'failed' | null>(null);
+  const [menuAberto, setMenuAberto] = useState(false);
+  const fecharMenu = useCallback(() => setMenuAberto(false), []);
   const { theme, toggle: toggleTheme } = useTheme();
   const modoGasto: ModoGasto =
     gastarRendimento === 2 ? 'fixo' : gastarRendimento === 1 ? 'sugerido' : 'nada';
@@ -188,6 +185,30 @@ function App() {
     </p>
   );
 
+  const indicadores: Indicador[] = [
+    {
+      nome: 'IPCA 12 meses',
+      valor: inflation.state === 'ready' ? formatPercent(inflation.data.acumulado12m) : null,
+      detalhe:
+        inflation.state === 'ready'
+          ? `Referência ${inflation.data.periodoReferencia}${inflation.data.desatualizado ? ' · último dado salvo' : ''}`
+          : 'Consultando o IBGE…',
+      fonte: 'IBGE · série 1737',
+      erro: inflation.state === 'error' ? 'Não foi possível consultar a inflação agora.' : undefined,
+    },
+    {
+      nome: 'CDI ao ano',
+      valor: cdi.state === 'ready' ? formatPercent(cdi.data.anualPct) : null,
+      detalhe:
+        cdi.state === 'ready'
+          ? `Referência ${cdi.data.dataReferencia}${cdi.data.desatualizado ? ' · último dado salvo' : ''}`
+          : 'Consultando o Banco Central…',
+      fonte: 'Banco Central · série 4389',
+      erro: cdi.state === 'error' ? 'Não foi possível consultar o CDI agora.' : undefined,
+    },
+  ];
+  const avisoIndicadores = indicadores.some((item) => item.erro);
+
   const clear = () => {
     setPatrimonio(0);
     if (modoCdi) setPercentualCdi(0);
@@ -200,104 +221,39 @@ function App() {
   return (
     <div className="min-h-screen bg-paper">
       <header className="sticky top-0 z-30 border-b border-graphite-200 bg-paper/90 backdrop-blur-md print:static">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-3 px-6 py-5 sm:gap-x-6">
-          <div className="order-1 flex min-w-0 flex-col">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-5">
+          <div className="flex min-w-0 flex-col">
             <span className="font-display text-xl font-medium leading-tight tracking-tight text-graphite-900">
               Renda Sustentável
             </span>
-            <span className="text-xs text-graphite-400">
-              Calculadora patrimonial
-            </span>
+            <span className="text-xs text-graphite-400">Calculadora patrimonial</span>
           </div>
-
-          <div
-            className={`${inflation.state === 'error' ? 'flex' : 'hidden sm:flex'} order-3 w-full items-center gap-6 text-xs text-graphite-500 md:order-2 md:ml-auto md:w-auto`}
+          <button
+            type="button"
+            onClick={() => setMenuAberto(true)}
+            aria-haspopup="dialog"
+            aria-expanded={menuAberto}
+            aria-label={avisoIndicadores ? 'Abrir menu (há avisos nos indicadores)' : 'Abrir menu'}
+            className="relative flex h-9 shrink-0 items-center gap-2 rounded-full border border-graphite-200 px-3.5 text-xs font-medium text-graphite-700 transition-colors hover:border-graphite-300 hover:bg-graphite-50 hover:text-graphite-900 print:hidden"
           >
-            {loading && (
-              <>
-                <span className="sr-only">Consultando IPCA no IBGE…</span>
-                <div className="flex items-center">
-                  <span className="text-graphite-400">IPCA 12 meses</span>
-                  <Skeleton className="ml-2 h-3.5 w-10" />
-                </div>
-                <div className="flex items-center">
-                  <span className="text-graphite-400">Referência</span>
-                  <Skeleton className="ml-2 h-3.5 w-20" />
-                </div>
-                <div className="hidden md:block">
-                  <span className="text-graphite-400">Fonte</span>
-                  <span className="ml-2 text-graphite-700">IBGE · série 1737</span>
-                </div>
-              </>
+            <Menu aria-hidden className="h-4 w-4" />
+            <span className="hidden sm:inline">Menu</span>
+            {avisoIndicadores && (
+              <span aria-hidden className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-alert-500 ring-2 ring-paper" />
             )}
-            {inflation.state === 'error' && (
-              <span className="flex items-center gap-2 text-alert-600">
-                <AlertTriangle className="h-3.5 w-3.5" />
-                Não foi possível consultar a inflação agora. Tente novamente mais tarde.
-              </span>
-            )}
-            {inflation.state === 'ready' && (
-              <>
-                <div>
-                  <span className="text-graphite-400">IPCA 12 meses</span>
-                  <span className="ml-2 font-medium text-graphite-900">
-                    {formatPercent(inflation.data.acumulado12m)}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-graphite-400">Referência</span>
-                  <span className="ml-2 capitalize text-graphite-700">
-                    {inflation.data.periodoReferencia}
-                  </span>
-                </div>
-                <div className="hidden md:block">
-                  <span className="text-graphite-400">Fonte</span>
-                  <span className="ml-2 text-graphite-700">IBGE · série 1737</span>
-                </div>
-              </>
-            )}
-          </div>
-
-          <div className="order-2 ml-auto flex items-center gap-2 print:hidden md:order-3 md:ml-0">
-            <button
-              type="button"
-              onClick={compartilhar}
-              aria-label="Compartilhar simulação"
-              title="Compartilhar simulação"
-              className="grid h-9 min-w-9 place-items-center rounded-full bg-graphite-100 px-2.5 text-xs font-medium text-graphite-600 transition-colors hover:bg-graphite-200 hover:text-graphite-900 sm:px-3.5"
-            >
-              {ROTULOS_COMPARTILHAR.map(({ estado, texto, Icone, cor }) => (
-                <span
-                  key={estado}
-                  aria-hidden="true"
-                  className={`col-start-1 row-start-1 flex items-center justify-center gap-1.5 ${
-                    (compartilhado ?? 'idle') === estado ? '' : 'invisible'
-                  }`}
-                >
-                  <Icone className={`h-3.5 w-3.5 shrink-0 ${cor}`} />
-                  <span className="hidden sm:inline">{texto}</span>
-                </span>
-              ))}
-              <span aria-live="polite" className="sr-only">
-                {compartilhado === 'copied'
-                  ? 'Link copiado'
-                  : compartilhado === 'failed'
-                    ? 'Falha ao copiar o link'
-                    : ''}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={theme === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'}
-              title={theme === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-graphite-100 text-graphite-600 transition-colors hover:bg-graphite-200 hover:text-graphite-900"
-            >
-              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </button>
-          </div>
+          </button>
         </div>
       </header>
+
+      <SideMenu
+        open={menuAberto}
+        onClose={fecharMenu}
+        indicadores={indicadores}
+        compartilhado={compartilhado}
+        onShare={compartilhar}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
 
       <main className="mx-auto max-w-6xl px-6">
         <section className="pt-12 md:pt-16">
