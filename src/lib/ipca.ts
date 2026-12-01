@@ -1,3 +1,5 @@
+import { readSeed } from '@/lib/seed';
+
 export interface InflationData {
   acumulado12m: number;
   periodoReferencia: string;
@@ -58,6 +60,15 @@ async function fetchFromIbge(): Promise<InflationData> {
 }
 
 function readCacheEntry(): CachedEntry | null {
+  return readStoredEntry() ?? readSeedEntry();
+}
+
+function readSeedEntry(): CachedEntry | null {
+  const data = readSeed<InflationData>('ipca');
+  return data ? { data: { ...data, desatualizado: false }, fetchedAt: 0 } : null;
+}
+
+function readStoredEntry(): CachedEntry | null {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     if (!raw) return null;

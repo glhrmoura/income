@@ -1,3 +1,5 @@
+import { readSeed } from '@/lib/seed';
+
 export interface CdiData {
   anualPct: number;
   dataReferencia: string;
@@ -83,6 +85,15 @@ async function fetchFromUrl(url: string): Promise<CdiData> {
 }
 
 function readCacheEntry(): CachedEntry | null {
+  return readStoredEntry() ?? readSeedEntry();
+}
+
+function readSeedEntry(): CachedEntry | null {
+  const data = readSeed<CdiData>('cdi');
+  return data ? { data: { ...data, desatualizado: false }, fetchedAt: 0 } : null;
+}
+
+function readStoredEntry(): CachedEntry | null {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     if (!raw) return null;

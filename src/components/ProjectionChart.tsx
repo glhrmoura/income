@@ -31,9 +31,11 @@ function niceStep(value: number): number {
   return step * exponent;
 }
 
+const FALLBACK_WIDTH = 640;
+
 function useWidth() {
   const ref = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(640);
+  const [width, setWidth] = useState<number | null>(null);
 
   useEffect(() => {
     const node = ref.current;
@@ -48,7 +50,8 @@ function useWidth() {
 }
 
 export function ProjectionChart({ serie, mode, showConsumed }: ProjectionChartProps) {
-  const [ref, width] = useWidth();
+  const [ref, measuredWidth] = useWidth();
+  const width = measuredWidth ?? FALLBACK_WIDTH;
   const [hover, setHover] = useState<number | null>(null);
 
   const series = useMemo<Series[]>(
@@ -160,112 +163,116 @@ export function ProjectionChart({ serie, mode, showConsumed }: ProjectionChartPr
         ))}
       </figcaption>
       <div ref={ref} className="relative mt-4 w-full">
-        <svg
-          width={width}
-          height={HEIGHT}
-          role="img"
-          aria-label="Evolução do patrimônio ao longo do prazo da simulação"
-          className="block overflow-visible"
-        >
-          {ticks.map((tick) => (
-            <g key={tick}>
-              <line
-                x1={PAD.left}
-                x2={PAD.left + plotWidth}
-                y1={y(tick)}
-                y2={y(tick)}
-                stroke="rgb(var(--c-graphite-100))"
-                strokeWidth="1"
-              />
+        {measuredWidth === null ? (
+          <div style={{ height: HEIGHT }} />
+        ) : (
+          <svg
+            width={width}
+            height={HEIGHT}
+            role="img"
+            aria-label="Evolução do patrimônio ao longo do prazo da simulação"
+            className="block overflow-visible"
+          >
+            {ticks.map((tick) => (
+              <g key={tick}>
+                <line
+                  x1={PAD.left}
+                  x2={PAD.left + plotWidth}
+                  y1={y(tick)}
+                  y2={y(tick)}
+                  stroke="rgb(var(--c-graphite-100))"
+                  strokeWidth="1"
+                />
+                <text
+                  x={PAD.left - 10}
+                  y={y(tick)}
+                  dy="0.32em"
+                  textAnchor="end"
+                  className="fill-graphite-400 text-[11px] tabular-nums"
+                >
+                  {formatBRLCompact(tick)}
+                </text>
+              </g>
+            ))}
+            {xTicks.map((mes) => (
               <text
-                x={PAD.left - 10}
-                y={y(tick)}
-                dy="0.32em"
-                textAnchor="end"
+                key={mes}
+                x={x(mes)}
+                y={HEIGHT - 8}
+                textAnchor="middle"
                 className="fill-graphite-400 text-[11px] tabular-nums"
               >
-                {formatBRLCompact(tick)}
+                {mes === 0 ? 'Hoje' : emAnos ? `${mes / 12}a` : `${mes}m`}
               </text>
-            </g>
-          ))}
-          {xTicks.map((mes) => (
-            <text
-              key={mes}
-              x={x(mes)}
-              y={HEIGHT - 8}
-              textAnchor="middle"
-              className="fill-graphite-400 text-[11px] tabular-nums"
-            >
-              {mes === 0 ? 'Hoje' : emAnos ? `${mes / 12}a` : `${mes}m`}
-            </text>
-          ))}
-          {series
-            .filter((s) => s.area)
-            .map((s) => (
-              <path
-                key={`${s.key}-area`}
-                d={`${path(s)}L${x(lastMonth)},${y(0)}L${x(0)},${y(0)}Z`}
-                fill={s.color}
-                fillOpacity="0.18"
-              />
             ))}
-          {series.map((s) => (
-            <path
-              key={s.key}
-              d={path(s)}
-              fill="none"
-              stroke={s.color}
-              strokeWidth="2"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-              strokeDasharray={s.dashed ? '6 4' : undefined}
-            />
-          ))}
-          {endLabels.map(({ s, y: labelY }) => (
-            <text
-              key={`${s.key}-label`}
-              x={PAD.left + plotWidth + 8}
-              y={labelY}
-              dy="0.32em"
-              className="fill-graphite-500 text-[11px] font-medium"
-            >
-              {s.shortLabel}
-            </text>
-          ))}
-          {active && (
-            <g pointerEvents="none">
-              <line
-                x1={x(active.mes)}
-                x2={x(active.mes)}
-                y1={PAD.top}
-                y2={PAD.top + plotHeight}
-                stroke="rgb(var(--c-graphite-300))"
-                strokeWidth="1"
-              />
-              {series.map((s) => (
-                <circle
-                  key={s.key}
-                  cx={x(active.mes)}
-                  cy={y(s.value(active))}
-                  r="4"
+            {series
+              .filter((s) => s.area)
+              .map((s) => (
+                <path
+                  key={`${s.key}-area`}
+                  d={`${path(s)}L${x(lastMonth)},${y(0)}L${x(0)},${y(0)}Z`}
                   fill={s.color}
-                  stroke="rgb(var(--c-paper))"
-                  strokeWidth="2"
+                  fillOpacity="0.18"
                 />
               ))}
-            </g>
-          )}
-          <rect
-            x={PAD.left}
-            y={PAD.top}
-            width={plotWidth}
-            height={plotHeight}
-            fill="transparent"
-            onPointerMove={handleMove}
-            onPointerDown={handleMove}
-            onPointerLeave={() => setHover(null)}
-          />
-        </svg>
+            {series.map((s) => (
+              <path
+                key={s.key}
+                d={path(s)}
+                fill="none"
+                stroke={s.color}
+                strokeWidth="2"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+                strokeDasharray={s.dashed ? '6 4' : undefined}
+              />
+            ))}
+            {endLabels.map(({ s, y: labelY }) => (
+              <text
+                key={`${s.key}-label`}
+                x={PAD.left + plotWidth + 8}
+                y={labelY}
+                dy="0.32em"
+                className="fill-graphite-500 text-[11px] font-medium"
+              >
+                {s.shortLabel}
+              </text>
+            ))}
+            {active && (
+              <g pointerEvents="none">
+                <line
+                  x1={x(active.mes)}
+                  x2={x(active.mes)}
+                  y1={PAD.top}
+                  y2={PAD.top + plotHeight}
+                  stroke="rgb(var(--c-graphite-300))"
+                  strokeWidth="1"
+                />
+                {series.map((s) => (
+                  <circle
+                    key={s.key}
+                    cx={x(active.mes)}
+                    cy={y(s.value(active))}
+                    r="4"
+                    fill={s.color}
+                    stroke="rgb(var(--c-paper))"
+                    strokeWidth="2"
+                  />
+                ))}
+              </g>
+            )}
+            <rect
+              x={PAD.left}
+              y={PAD.top}
+              width={plotWidth}
+              height={plotHeight}
+              fill="transparent"
+              onPointerMove={handleMove}
+              onPointerDown={handleMove}
+              onPointerLeave={() => setHover(null)}
+            />
+          </svg>
+        )}
         {active && (
           <div
             className="pointer-events-none absolute top-2 z-10 min-w-[13rem] rounded-md border border-graphite-200 bg-paper px-3 py-2 text-xs shadow-sm"
