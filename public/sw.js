@@ -1,4 +1,4 @@
-const CACHE = 'income-v2';
+const CACHE = 'income-v3';
 const SHELL = ['/', '/index.html', '/favicon.png', '/favicon.svg', '/apple-touch-icon.png', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
