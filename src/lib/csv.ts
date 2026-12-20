@@ -7,9 +7,9 @@ function decimal(value: number): string {
 export function downloadProjectionCsv(serie: ProjectionPoint[]): void {
   const header = [
     'Mês',
-    'Patrimônio (bruto)',
+    'Patrimônio (nominal)',
     'Patrimônio (valores de hoje)',
-    'Gasto acumulado (bruto)',
+    'Gasto acumulado (nominal)',
     'Gasto acumulado (valores de hoje)',
   ];
   const rows = serie.map((point) =>

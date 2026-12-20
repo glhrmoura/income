@@ -220,7 +220,7 @@ function App() {
 
   return (
     <div className="min-h-screen bg-paper">
-      <header className="sticky top-0 z-30 border-b border-graphite-200 bg-paper/90 backdrop-blur-md print:static">
+      <header className="sticky top-0 z-30 pt-[env(safe-area-inset-top)] border-b border-graphite-200 bg-paper/90 backdrop-blur-md print:static">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-5">
           <div className="flex min-w-0 items-center gap-3">
             <img

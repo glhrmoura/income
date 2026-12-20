@@ -106,7 +106,7 @@ export function SideMenu({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`absolute inset-y-3 right-3 flex w-[calc(100%-1.5rem)] max-w-sm flex-col overflow-y-auto rounded-3xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border border-graphite-200 bg-paper shadow-2xl transition-transform duration-300 ease-out motion-reduce:transition-none ${
+        className={`absolute bottom-[calc(0.75rem+env(safe-area-inset-bottom))] right-3 top-[calc(0.75rem+env(safe-area-inset-top))] flex w-[calc(100%-1.5rem)] max-w-sm flex-col overflow-y-auto rounded-3xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border border-graphite-200 bg-paper shadow-2xl transition-transform duration-300 ease-out motion-reduce:transition-none ${
           open ? 'translate-x-0' : 'translate-x-[calc(100%+1.5rem)]'
         }`}
       >
