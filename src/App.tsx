@@ -222,11 +222,20 @@ function App() {
     <div className="min-h-screen bg-paper">
       <header className="sticky top-0 z-30 border-b border-graphite-200 bg-paper/90 backdrop-blur-md print:static">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-5">
-          <div className="flex min-w-0 flex-col">
-            <span className="font-display text-xl font-medium leading-tight tracking-tight text-graphite-900">
-              Renda Sustentável
-            </span>
-            <span className="text-xs text-graphite-400">Calculadora patrimonial</span>
+          <div className="flex min-w-0 items-center gap-3">
+            <img
+              src="/header-logo.png"
+              alt=""
+              width={29}
+              height={36}
+              className="h-9 w-auto shrink-0"
+            />
+            <div className="flex min-w-0 flex-col">
+              <span className="font-display text-xl font-medium leading-tight tracking-tight text-graphite-900">
+                Renda Sustentável
+              </span>
+              <span className="text-xs text-graphite-400">Calculadora patrimonial</span>
+            </div>
           </div>
           <button
             type="button"

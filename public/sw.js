@@ -1,5 +1,5 @@
-const CACHE = 'income-v3';
-const SHELL = ['/', '/index.html', '/favicon.png', '/favicon.svg', '/apple-touch-icon.png', '/manifest.webmanifest'];
+const CACHE = 'income-v4';
+const SHELL = ['/', '/index.html', '/favicon.png', '/favicon.svg', '/apple-touch-icon.png', '/manifest.webmanifest', '/fonts/inter.woff2', '/fonts/fraunces.woff2'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
