@@ -96,7 +96,7 @@ export interface ProjectionTotals {
   rendaMensalFinal: number;
   totalConsumido: number;
   totalAportado: number;
-  rendimentoNominal: number;
+  rendimentoBruto: number;
   rendimentoLiquido: number;
 }
 
@@ -200,7 +200,7 @@ export function projectWealth(
       rendaMensalFinal,
       totalConsumido: round2(consumido),
       totalAportado: round2(aportado),
-      rendimentoNominal: round2(rendimentoBruto),
+      rendimentoBruto: round2(rendimentoBruto),
       rendimentoLiquido: round2(rendimentoLiquido),
     },
     real: {
@@ -208,7 +208,7 @@ export function projectWealth(
       rendaMensalFinal: round2(rendaMensalFinal / deflator),
       totalConsumido: round2(consumidoReal),
       totalAportado: round2(aportadoReal),
-      rendimentoNominal: round2(rendimentoBrutoReal),
+      rendimentoBruto: round2(rendimentoBrutoReal),
       rendimentoLiquido: round2(rendimentoLiquidoReal),
     },
     variacaoNominalPct:

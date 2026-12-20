@@ -36,7 +36,7 @@ const GASTO_OPTIONS: { value: ModoGasto; label: string }[] = [
 ];
 
 const VALUE_OPTIONS: { value: ValueMode; label: string }[] = [
-  { value: 'nominal', label: 'Nominal' },
+  { value: 'nominal', label: 'Bruto' },
   { value: 'real', label: 'Valores de hoje' },
 ];
 
@@ -128,9 +128,9 @@ export function Projection({
       value: totals && formatBRL(totals.totalAportado),
     },
     {
-      term: 'Rendimento nominal',
+      term: 'Rendimento bruto',
       desc: `Soma de todo o rendimento gerado ao longo do prazo, antes do imposto de renda${sufixo}.`,
-      value: totals && formatBRL(totals.rendimentoNominal),
+      value: totals && formatBRL(totals.rendimentoBruto),
     },
     {
       term: 'Rendimento líquido',
