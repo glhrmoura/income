@@ -97,7 +97,7 @@ export interface ProjectionTotals {
   totalConsumido: number;
   totalAportado: number;
   rendimentoNominal: number;
-  rendimentoReinvestido: number;
+  rendimentoLiquido: number;
 }
 
 export interface ProjectionResults {
@@ -133,10 +133,10 @@ export function projectWealth(
   let consumidoReal = 0;
   let aportado = 0;
   let aportadoReal = 0;
-  let rendimentoTotal = 0;
-  let rendimentoTotalReal = 0;
-  let rendimento = 0;
-  let rendimentoReal = 0;
+  let rendimentoBruto = 0;
+  let rendimentoBrutoReal = 0;
+  let rendimentoLiquido = 0;
+  let rendimentoLiquidoReal = 0;
   let esgotadoNoMes: number | null = null;
   const serie: ProjectionPoint[] = [
     { mes: 0, patrimonio, patrimonioReal: patrimonio, consumido: 0, consumidoReal: 0 },
@@ -158,10 +158,10 @@ export function projectWealth(
     consumidoReal += retirada / deflator;
     aportado += aporte;
     aportadoReal += aporte / deflator;
-    rendimentoTotal += resultado.rendimentoLiquido;
-    rendimentoTotalReal += resultado.rendimentoLiquido / deflator;
-    rendimento += resultado.rendimentoLiquido - retirada;
-    rendimentoReal += (resultado.rendimentoLiquido - retirada) / deflator;
+    rendimentoBruto += resultado.rendimentoBruto;
+    rendimentoBrutoReal += resultado.rendimentoBruto / deflator;
+    rendimentoLiquido += resultado.rendimentoLiquido;
+    rendimentoLiquidoReal += resultado.rendimentoLiquido / deflator;
     if (esgotadoNoMes === null && modo === 'fixo' && retirada < desejado) esgotadoNoMes = mes;
     serie.push({
       mes,
@@ -200,16 +200,16 @@ export function projectWealth(
       rendaMensalFinal,
       totalConsumido: round2(consumido),
       totalAportado: round2(aportado),
-      rendimentoNominal: round2(rendimentoTotal),
-      rendimentoReinvestido: round2(rendimento),
+      rendimentoNominal: round2(rendimentoBruto),
+      rendimentoLiquido: round2(rendimentoLiquido),
     },
     real: {
       patrimonioFinal: round2(patrimonio / deflator),
       rendaMensalFinal: round2(rendaMensalFinal / deflator),
       totalConsumido: round2(consumidoReal),
       totalAportado: round2(aportadoReal),
-      rendimentoNominal: round2(rendimentoTotalReal),
-      rendimentoReinvestido: round2(rendimentoReal),
+      rendimentoNominal: round2(rendimentoBrutoReal),
+      rendimentoLiquido: round2(rendimentoLiquidoReal),
     },
     variacaoNominalPct:
       inputs.patrimonio > 0 ? round2((patrimonio / inputs.patrimonio - 1) * 100) : 0,
