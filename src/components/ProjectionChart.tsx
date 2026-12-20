@@ -58,8 +58,8 @@ export function ProjectionChart({ serie, mode, showConsumed }: ProjectionChartPr
     () => [
       {
         key: 'nominal',
-        label: 'Patrimônio bruto',
-        shortLabel: 'Bruto',
+        label: 'Patrimônio nominal',
+        shortLabel: 'Nominal',
         color: 'rgb(var(--c-chart-1))',
         value: (point) => point.patrimonio,
       },

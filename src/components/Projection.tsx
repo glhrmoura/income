@@ -36,7 +36,7 @@ const GASTO_OPTIONS: { value: ModoGasto; label: string }[] = [
 ];
 
 const VALUE_OPTIONS: { value: ValueMode; label: string }[] = [
-  { value: 'nominal', label: 'Bruto' },
+  { value: 'nominal', label: 'Nominal' },
   { value: 'real', label: 'Valores de hoje' },
 ];
 
