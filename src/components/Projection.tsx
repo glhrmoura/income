@@ -128,6 +128,11 @@ export function Projection({
       value: totals && formatBRL(totals.totalAportado),
     },
     {
+      term: 'Rendimento nominal',
+      desc: `Soma de todo o rendimento líquido gerado ao longo do prazo, antes das retiradas${sufixo}.`,
+      value: totals && formatBRL(totals.rendimentoNominal),
+    },
+    {
       term: 'Rendimento reinvestido',
       desc: `Rendimento líquido que ficou investido ao longo do prazo, menos o que foi retirado${sufixo}. Negativo quando o gasto consome o patrimônio.`,
       value: totals && formatBRL(totals.rendimentoReinvestido),

@@ -96,6 +96,7 @@ export interface ProjectionTotals {
   rendaMensalFinal: number;
   totalConsumido: number;
   totalAportado: number;
+  rendimentoNominal: number;
   rendimentoReinvestido: number;
 }
 
@@ -132,6 +133,8 @@ export function projectWealth(
   let consumidoReal = 0;
   let aportado = 0;
   let aportadoReal = 0;
+  let rendimentoTotal = 0;
+  let rendimentoTotalReal = 0;
   let rendimento = 0;
   let rendimentoReal = 0;
   let esgotadoNoMes: number | null = null;
@@ -155,6 +158,8 @@ export function projectWealth(
     consumidoReal += retirada / deflator;
     aportado += aporte;
     aportadoReal += aporte / deflator;
+    rendimentoTotal += resultado.rendimentoLiquido;
+    rendimentoTotalReal += resultado.rendimentoLiquido / deflator;
     rendimento += resultado.rendimentoLiquido - retirada;
     rendimentoReal += (resultado.rendimentoLiquido - retirada) / deflator;
     if (esgotadoNoMes === null && modo === 'fixo' && retirada < desejado) esgotadoNoMes = mes;
@@ -195,6 +200,7 @@ export function projectWealth(
       rendaMensalFinal,
       totalConsumido: round2(consumido),
       totalAportado: round2(aportado),
+      rendimentoNominal: round2(rendimentoTotal),
       rendimentoReinvestido: round2(rendimento),
     },
     real: {
@@ -202,6 +208,7 @@ export function projectWealth(
       rendaMensalFinal: round2(rendaMensalFinal / deflator),
       totalConsumido: round2(consumidoReal),
       totalAportado: round2(aportadoReal),
+      rendimentoNominal: round2(rendimentoTotalReal),
       rendimentoReinvestido: round2(rendimentoReal),
     },
     variacaoNominalPct:

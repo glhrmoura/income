@@ -31,9 +31,9 @@ import {
 type Aba = 'simulacao' | 'meta' | 'detalhamento';
 
 const ABAS = [
+  { value: 'detalhamento', label: 'Detalhamento', icon: Calculator },
   { value: 'simulacao', label: 'Simulação', icon: TrendingUp },
   { value: 'meta', label: 'Meta', icon: Target },
-  { value: 'detalhamento', label: 'Detalhamento', icon: Calculator },
 ] satisfies { value: Aba; label: string; icon: LucideIcon }[];
 
 type InflationStatus =
@@ -68,7 +68,7 @@ function App() {
   const valueMode: ValueMode = valoresReais === 1 ? 'real' : 'nominal';
   const [resetKey, setResetKey] = useState(0);
   const [abaIndex, setAbaIndex] = usePersistentNumber('abaAnalise', 0);
-  const aba = ABAS[abaIndex]?.value ?? 'simulacao';
+  const aba = ABAS[abaIndex]?.value ?? 'detalhamento';
   const setAba = (value: Aba) => setAbaIndex(ABAS.findIndex((option) => option.value === value));
   const resultBarRef = useRef<HTMLDivElement>(null);
   const [resultBarHeight, setResultBarHeight] = useState(0);
